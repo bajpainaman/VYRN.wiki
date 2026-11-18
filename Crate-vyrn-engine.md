@@ -1,7 +1,5 @@
 # vyrn-engine
 
-> **In progress.** This page was written against `ea9674a`. PRs #44–#47 (merged 01:15–01:26 UTC) changed vyrn-bbo, vyrn-lane, vyrn-engine and vyrn-replica, and the update for them is not done yet. Statements about engine replay, replica wiring and lane routing may be out of date; the code at the pinned commit wins.
-
 Path: `crates/engine/vyrn-engine` · Layer 4 ([11 §1.4](Spec-11-Build)) · Pinned: yes ([11 §1.3](Spec-11-Build))
 
 ## Purpose
@@ -30,13 +28,17 @@ Path: `crates/engine/vyrn-engine` · Layer 4 ([11 §1.4](Spec-11-Build)) · Pinn
 
 ## Status on main (a9f0d61)
 
-**Implemented (partial).** Version 0.1.0 from the workspace; `publish = false`. The crate doc's "Scope of this version (each is a PR follow-up)":
+**Implemented (partial).** Version 0.1.0 from the workspace; `publish = false`.
 
-- "Live mode is the single-threaded schedule of 11 §6.4 (`vyrn-sim` order)." Pinned threads belong to the binary.
-- Replay re-derives each step's cut and source and checks them against the log. "Spec 05 §10 rows 4, 5 and 7 (take `StepRecord.cut`, `src` and kind from the log, route iff a `StepRecord` names the op) need a `vyrn-bbo` step-replay entry point and a forced-route input in `vyrn-lane`. Until then, replay reproduces only logs that this engine's own schedule produced."
-- "Pooled lanes (`AcctTake`), auction control steps, and the `Sim` visibility backend in tests."
+- **Replay from the log (PR #47).** Each step runs through `vyrn_bbo::Bbo::replay_step` with its cut, source, kind (including `Shed` and `CONT`) and `Rescan` band taken from the record (05 §10 rows 4–5). Each packet runs through `vyrn_lane::Lane::replay_packet`; an op is forwarded iff a later `StepRecord` names it, never by the lane's snapshot (05 §10 rows 1–3, 7). No clock is read; every output record is checked against the log.
+- New replay rejects: `Why::BadStep`, `Why::Step` (with `vyrn_bbo::Diverge`), `Why::StepTooOld`.
+- The crate doc's "Scope of this version (each is a PR follow-up)":
+  - "Live mode is the single-threaded schedule of 11 §6.4 (`vyrn-sim` order)." Pinned threads belong to the binary.
+  - A forwarded op's route is derived from its first step's kind, "because the log does not carry the live classification. A `Cross` that STP stops before any fill is logged as `Improve` … a known divergence until the spec logs the route."
+  - "Pooled lanes (`AcctTake`), auction control steps, and the `Sim` visibility backend in tests."
+- `Engine::replay` reads the engine's own journal (`OwnedRec`), not 07's wire `StepRecord`; [vyrn-replica](Crate-vyrn-replica)'s `ports.rs` says the wire record lacks fields this replay compares, so no `RustReplay` exists yet.
 
-`alloc` is the only module allowed `unsafe` (UNSAFE.toml). Tests: [tests/engine.rs](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/crates/engine/vyrn-engine/tests/engine.rs) (8 `#[test]`) and [tests/alloc.rs](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/crates/engine/vyrn-engine/tests/alloc.rs) (2), with `tests/harness/mod.rs`. Total: 10 `#[test]` functions.
+`alloc` is the only module allowed `unsafe` (UNSAFE.toml). Tests: [tests/engine.rs](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/crates/engine/vyrn-engine/tests/engine.rs) and [tests/alloc.rs](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/crates/engine/vyrn-engine/tests/alloc.rs), with `tests/harness/`. Total: 11 `#[test]` functions.
 
 ## Depends on
 

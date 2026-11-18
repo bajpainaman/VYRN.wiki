@@ -1,7 +1,5 @@
 # vyrn-bbo
 
-> **In progress.** This page was written against `ea9674a`. PRs #44–#47 (merged 01:15–01:26 UTC) changed vyrn-bbo, vyrn-lane, vyrn-engine and vyrn-replica, and the update for them is not done yet. Statements about engine replay, replica wiring and lane routing may be out of date; the code at the pinned commit wins.
-
 Path: `crates/engine/vyrn-bbo` · Layer 2 ([11 §1.4](Spec-11-Build)) · Pinned: yes ([11 §1.3](Spec-11-Build))
 
 ## Purpose
@@ -36,6 +34,11 @@ Path: `crates/engine/vyrn-bbo` · Layer 2 ([11 §1.4](Spec-11-Build)) · Pinned:
 **Implemented (partial).** Version 0.1.0 from the workspace; `publish = false`. `book.rs` is the reference form; "The mask fast path, the head cache, the loser tree and the AVX-512 segment pass of 05 §5.4 and §8.5 are optimizations of the same order and must give the same makers (spec follow-up F7 in the PR)". The source names spec follow-ups F1, F2, F3, F4, F7, F8 and F10 (listed on [Known-Gaps](Known-Gaps)); for example "Spec follow-up F4: a dependency Join is not matched on entry (05 §8.5)". `ENG_STEP_FILLS` = 8 is a budget from 05; STP removals count toward it (F3).
 
 Tests: [tests/steps.rs](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/crates/engine/vyrn-bbo/tests/steps.rs) (17 `#[test]`) and [tests/golden.rs](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/crates/engine/vyrn-bbo/tests/golden.rs) (7), with `tests/harness/mod.rs` and [vectors/codec.txt](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/crates/engine/vyrn-bbo/vectors/codec.txt). Total: 24 `#[test]` functions. The crate is `#![forbid(unsafe_code)]`.
+
+### Since PR #44
+
+- `Bbo::replay_step` replays one logged step (05 §10 rows 4–5): cut, source, kind (including `Shed` and `CONT`) and `Rescan` band come from the record, not from the core's own choice, and no clock is read. A record that cannot be the next step returns `Diverge` (for example `Diverge::Cut` when the cut is below the previous one) and the core faults.
+- `NeverLate` is never late (a wrap fix). New tests: `tests/replay.rs`, `tests/golden.rs`; 31 `#[test]` functions in total.
 
 ## Depends on
 

@@ -1,7 +1,5 @@
 # vyrn-lane
 
-> **In progress.** This page was written against `ea9674a`. PRs #44–#47 (merged 01:15–01:26 UTC) changed vyrn-bbo, vyrn-lane, vyrn-engine and vyrn-replica, and the update for them is not done yet. Statements about engine replay, replica wiring and lane routing may be out of date; the code at the pinned commit wins.
-
 Path: `crates/engine/vyrn-lane` · Layer 3 ([11 §1.4](Spec-11-Build)) · Pinned: yes ([11 §1.3](Spec-11-Build))
 
 ## Purpose
@@ -32,11 +30,17 @@ Path: `crates/engine/vyrn-lane` · Layer 3 ([11 §1.4](Spec-11-Build)) · Pinned
 
 **Implemented (partial).** Version 0.1.0 from the workspace; `publish = false`. The crate doc fixes four rules the spec leaves open (F `fwd_pend`, G boundary gate, B batch takers, R cancel of a replace) and pins them in `tests/`. Missing pieces the crate names:
 
-- No loom model: "Adding it here is a PR follow-up" ([src/lib.rs:47](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/crates/engine/vyrn-lane/src/lib.rs#L47)). The arena protocol is checked by Miri on `arena_tests` and by lane–BBO conformance tests.
+- No loom model: "Adding it here is a PR follow-up" ([src/lib.rs:59](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/crates/engine/vyrn-lane/src/lib.rs#L59)). The arena protocol is checked by Miri on `arena_tests` and by lane–BBO conformance tests.
 - Slot and segment reuse, V3 source-address check, the resend path, 04 §6.7, auction remainders, the 05 §4.6 window: each marked "follow-up" in `src/` (see [Known-Gaps](Known-Gaps)).
-- Pooled lanes: the test harness sets `pool: 0`, "05 §6.9 pools are a lane follow-up".
+- Pooled lanes: the lane carries a pool-wide account index (rule P), but the engine does not run pooled lanes or `AcctTake` yet ([vyrn-engine](Crate-vyrn-engine)).
 
 `arena` is the only module allowed `unsafe` (UNSAFE.toml). Tests: [tests/lane.rs](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/crates/engine/vyrn-lane/tests/lane.rs) (17 `#[test]`) with `tests/harness/mod.rs`, plus `src/arena_tests.rs` (5) and `src/layout.rs` (3). Total: 25 `#[test]` functions.
+
+### Since PR #45
+
+- `Lane::replay_packet` forwards exactly the ops it is given, with the route the live lane classified them with (05 §10 row 7), and never reads the snapshot to route. The crate notes the route is not the step's kind and "the 05 §10 log does not carry it yet: a spec follow-up."
+- Rules added to the crate contract: **D** (reduce of a replaced version), **P** (`acct_ix` is the pool-wide index on a pooled lane, 05 §6.9), **Y** (replay routing); a per-session `CancelAll` walks the replace chain.
+- Golden lane streams: [tests/golden/lane](https://github.com/bajpainaman/VYRN/tree/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/tests/golden/lane), run by `tests/golden.rs`. 36 `#[test]` functions in total.
 
 ## Depends on
 

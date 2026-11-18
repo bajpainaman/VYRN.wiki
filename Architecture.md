@@ -1,7 +1,5 @@
 # Architecture
 
-> **In progress.** This page was written against `ea9674a`. PRs #44–#47 (merged 01:15–01:26 UTC) changed vyrn-bbo, vyrn-lane, vyrn-engine and vyrn-replica, and the update for them is not done yet. Statements about engine replay, replica wiring and lane routing may be out of date; the code at the pinned commit wins.
-
 This page follows the master diagram of [spec/00-index.md](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/spec/00-index.md) and the crate layers of [spec/11-build.md](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/spec/11-build.md) §1.4. The spec is the source of truth; [Spec 03: Architecture](Spec-03-Architecture) summarizes the full architecture chapter.
 
 ## The master diagram (00-index)
@@ -109,7 +107,7 @@ Internal dependencies read from each crate's `Cargo.toml`:
 | [vyrn-consensus](Crate-vyrn-consensus) | 4 | types, crypto, log | yes |
 | [vyrn-data](Crate-vyrn-data) | 4 | types, crypto, wire, log, nic | yes |
 | [vyrn-epoch](Crate-vyrn-epoch) | 5 | types, consensus, crypto | yes |
-| [vyrn-replica](Crate-vyrn-replica) | 6 | types, consensus, log | **not yet**: no `vyrn-engine`, `vyrn-epoch` or Vx client; it owns `ReplayEngine` and `EpochView` traits that nothing outside its tests implements |
+| [vyrn-replica](Crate-vyrn-replica) | 6 | types, crypto, engine, epoch, wire, consensus, log | **almost**: everything but `libvyrn_vx_client`, which does not exist; no `ReplayEngine` implementation yet |
 | [vyrn-md](Crate-vyrn-md) | 7 | types, nic | **not yet**: no `vyrn-replica`; it owns a `ReplayStream` trait as the seam |
 | [vyrn-chain](Crate-vyrn-chain) | 7 | types, crypto, epoch | **not yet**: no `vyrn-replica`; it owns a `Replica` trait with no implementation |
 | [vyrn-sim](Crate-vyrn-sim) | test | every crate | yes |

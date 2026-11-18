@@ -14,7 +14,7 @@ All logic runs on general-purpose CPUs and off-the-shelf NICs, with no FPGA, ASI
 
 ## What this wiki reflects
 
-- **Commit:** [`a9f0d61`](https://github.com/bajpainaman/VYRN/commit/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0) on `main` (merge of PR #47, 2026-11-18 01:26 UTC). It includes PRs #32–#47: vyrn-lane, vyrn-bbo, vyrn-engine, vyrn-data, vyrn-epoch, vyrn-chain (bridge), vyrn-replica, vyrn-md and the gate tools. Pages marked **In progress** are still being updated for PRs #44–#47.
+- **Commit:** [`a9f0d61`](https://github.com/bajpainaman/VYRN/commit/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0) on `main` (merge of PR #47, 2026-11-18 01:26 UTC). It includes PRs #32–#47: vyrn-lane, vyrn-bbo, vyrn-engine, vyrn-data, vyrn-epoch, vyrn-chain (bridge), vyrn-replica, vyrn-md and the gate tools.
 - **Spec:** draft 0.2 (chapters 00–11) plus the draft 0.3 chapters 12–14 and the draft 0.3 rulings in 01 §14.19. The spec in the repository is the source of truth; these pages summarize it and link to it.
 - Every repository link is pinned to that commit.
 

@@ -1,7 +1,5 @@
 # Known Gaps
 
-> **In progress.** This page was written against `ea9674a`. PRs #44–#47 (merged 01:15–01:26 UTC) changed vyrn-bbo, vyrn-lane, vyrn-engine and vyrn-replica, and the update for them is not done yet. Statements about engine replay, replica wiring and lane routing may be out of date; the code at the pinned commit wins.
-
 Places where the code on `main` at `a9f0d61` differs from the spec, and places where the spec disagrees with itself. Under 01's rule, where a chapter disagrees with 01 §14, 01 wins and the chapter has a bug. This page reports; it does not decide.
 
 ## Code against spec
@@ -10,9 +8,10 @@ Places where the code on `main` at `a9f0d61` differs from the spec, and places w
 |---|---|---|
 | Sequencer and validator binaries are stubs | 11 §1.3: `vyrn-seq` links the live engine, NIC, log, consensus, epoch | [bin/vyrn-seq/src/main.rs](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/bin/vyrn-seq/src/main.rs) and [bin/vyrn-validator/src/main.rs](https://github.com/bajpainaman/VYRN/blob/a9f0d61041cf37f220dc3ac8e7b26969d22ea6e0/bin/vyrn-validator/src/main.rs) are `fn main() {}`; so are the `vyrn-replica`, `vyrn-data`, `vyrn-md`, `vyrn-dropcopy` and `vyrn-sim` binaries |
 | Protocol version | `vyrn-wire` `PROTO_VERSION` = 2 (PR #30) | every `deploy/profiles/*.toml` says `protocol = 1` |
-| Layer graph | 11 §1.4: `vyrn-replica` → engine, consensus, epoch, Vx client; `vyrn-md` → replica; `vyrn-chain` → replica, epoch | replica depends on types, consensus, log only; md and chain do not depend on replica (each owns a seam trait). See [Architecture](Architecture) |
+| Layer graph | 11 §1.4: `vyrn-replica` → engine, consensus, epoch, Vx client; `vyrn-md` → replica; `vyrn-chain` → replica, epoch | replica now depends on engine, epoch, consensus and log (PR #46) but has no Vx client; md and chain still do not depend on replica (each owns a seam trait). See [Architecture](Architecture) |
 | NIC backends | 11 §1.3: `efvi`, `dpdk`, `kernel_udp`, `sim` | only `kernel_udp` and `sim` are built; `c/vyrn-nic-shim/shim.c` has one function (`vyns_abi_version`), below the 100–300 line range of 11 §4 |
-| Engine replay | 01 §11.6: replay reads `StepRecord.cut` | vyrn-engine re-derives cuts and checks them against the log; it reproduces only logs it produced itself (05 §10 rows 4, 5, 7 missing). Pooled lanes (`AcctTake`) and auction control steps not yet |
+| Engine replay | 01 §11.6, 05 §10 | since PR #47 replay takes each step's cut, source, kind and band from the record and routes ops by the log. Remaining: the forwarded op's route is derived from the step kind, so a `Cross` that STP stops before any fill replays as `Improve` ("a known divergence until the spec logs the route"); pooled lanes (`AcctTake`) and auction control steps not yet |
+| Replica cannot run the Rust replay | 07 §3 wire `StepRecord`, 11 §5.3 `ReplayEngine` | `vyrn-replica/src/ports.rs`: `Engine::replay` compares fields the wire `StepRecord` lacks (`n_tx`, `n_fills`, `fill_lanes`, `flags`, band), and 07 fixes no interleaving of a block's packet records and steps, so no `RustReplay` exists. A spec gap |
 | Engine live mode | 01 §10 core map | single-threaded schedule; pinned threads belong to the binary, which is a stub |
 | Vx client | 11 §5.3 | `vx/vyrn-vx-client/` holds only `.gitkeep`; `vyrn-replica/src/vx.rs` is one comment line |
 | Simulator | 11 §6.4: deterministic whole-cluster simulator | `vyrn-sim` is an oracle binding plus a scenario runner; `tests/seeds.toml` is empty; `tools/sim-swarm` is an empty `main` |
@@ -28,7 +27,7 @@ Places where the code on `main` at `a9f0d61` differs from the spec, and places w
 | Oracle never runs in CI | 11 §6.3 per-message differential testing | `crates/vyrn-sim/tests/oracle_scenarios.rs` passes as skipped when `libvyrn_vx_oracle` is missing, and CI never runs `vx/build.sh` |
 | Declared but unused dependencies | 11 §2 allowlist | `vyrn-data` declares `commonware-p2p` and `tokio`, `vyrn-md` declares `vyrn-nic`, `vyrn-sim` declares every internal crate, and `vyrn-bench` declares engine crates its source does not use |
 | BBO reference form | 01 §14.13 item 1, 05 | `vyrn-bbo` implements the reference form only: no mask fast path, head cache, loser tree or AVX-512 sweep (its F7) |
-| Lane follow-ups | 04 §5.2, §6.7; 05 §4.6, §7.8 | `vyrn-lane` lists as follow-ups: slot and segment reuse, window/overflow pages, the V3 bound-address check, resends and session-only messages |
+| Lane follow-ups | 04 §5.2, §6.7; 05 §4.6, §7.8 | `vyrn-lane` lists as follow-ups: slot and segment reuse, window/overflow pages, the V3 bound-address check, resends and session-only messages; the 05 §10 log does not carry the live route |
 | Consensus follow-ups | 07 §9.3, §9.4 | no signed `Silence`/TailReport; `Seal` proposals are encoded but never proposed; leader election is `RoundRobin` |
 | Market data feeds | 10 §7 | only `MBO` has an encoder; MBO-C, MBP-10, TOB, TRADES and STATS have feed codes only |
 | vxc pin | 11 §5.4 | `vx/TOOLCHAIN` pins a hash for x86_64-linux only, so aarch64 and macOS hosts skip the oracle (FRICTION.md W-10) |
