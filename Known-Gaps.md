@@ -36,6 +36,8 @@ Places where the code on `main` at `a9f0d61` differs from the spec, and places w
 
 Contradictions between a chapter and 01 §14 or 00-index. In each case 01 §14 is binding.
 
+Each contradiction below has a GitHub issue: [#52](https://github.com/bajpainaman/VYRN/issues/52) 05 vs 01 §14 values · [#53](https://github.com/bajpainaman/VYRN/issues/53) late-packet counting · [#54](https://github.com/bajpainaman/VYRN/issues/54) ingress scope · [#55](https://github.com/bajpainaman/VYRN/issues/55) NICs and drives · [#56](https://github.com/bajpainaman/VYRN/issues/56) pacing rule · [#57](https://github.com/bajpainaman/VYRN/issues/57) maker fills per sweep · [#58](https://github.com/bajpainaman/VYRN/issues/58) BBO load · [#59](https://github.com/bajpainaman/VYRN/issues/59) stream cores (O1, O2) · [#60](https://github.com/bajpainaman/VYRN/issues/60) lane drain core · [#61](https://github.com/bajpainaman/VYRN/issues/61) durability · [#62](https://github.com/bajpainaman/VYRN/issues/62) "final" in 10 §4.5 · [#63](https://github.com/bajpainaman/VYRN/issues/63) "measured" input · [#64](https://github.com/bajpainaman/VYRN/issues/64) 1B msgs/s meaning · [#65](https://github.com/bajpainaman/VYRN/issues/65) editorial staleness.
+
 - **Deadline guard.** 05 §6.8 uses `DEADLINE_GUARD_NS` = 30 and a 970 ns threshold; 01 §14.1 says 20 and 980 ns.
 - **TX cores.** 05 §0 D10 and §11.7 have two fill TX cores (~0.33 each); 01 §14.17.3 has three (A, B, C on cores 3, 5, 0, ≈ 0.22 each).
 - **Control core.** 05 §4.1, §8.4 put control on core 0; 01 §14.17.3 moved OS and control to core 51.
